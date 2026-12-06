@@ -1,0 +1,2 @@
+date;heure_debut;heure_fin;environnement;robot;declenchement;code_sortie;taches_ok;taches_echec;alerte_envoyee;cause_echec;action_corrective;operateur
+2026-12-08;06:30;06:32;production;Routine du matin;planifié;1;6;1;oui;Passerelle SMS DOWN;Ticket ouvert à l'équipe SMS;pilote MCO

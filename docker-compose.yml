@@ -1,0 +1,27 @@
+# Infrastructure des labs (recette uniquement, accessible seulement depuis le poste : 127.0.0.1).
+# Préparer d'abord la clé SSH : bash scripts/preparer_labs.sh
+services:
+  serveur-app:
+    network_mode: bridge  # pas de réseau dédié : les deux services sont indépendants
+    # Serveur Linux simulé pour le Lab 7 (connexion par clé uniquement).
+    image: linuxserver/openssh-server:10.3_p1-r2-ls245
+    environment:
+      - PUID=1000
+      - PGID=1000
+      - TZ=Africa/Abidjan
+      - USER_NAME=robot
+      - PUBLIC_KEY_FILE=/cles/robot_lab.pub
+      - PASSWORD_ACCESS=false
+    volumes:
+      - ./sim/cles/robot_lab.pub:/cles/robot_lab.pub:ro
+      - ./sim/serveur:/data/app:ro
+    ports:
+      - "127.0.0.1:2222:2222"
+
+  messagerie:
+    network_mode: bridge
+    # Serveur de messagerie de test : reçoit les alertes, interface web sur http://127.0.0.1:8025
+    image: axllent/mailpit:v1.34.1
+    ports:
+      - "127.0.0.1:1025:1025"
+      - "127.0.0.1:8025:8025"

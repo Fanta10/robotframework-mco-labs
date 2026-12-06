@@ -1,0 +1,7 @@
+tache;frequence_1a5;duree_1a5;risque_erreur_1a5;stabilite_1a5;acces_autorise_oui_non;score;decision;justification
+Contrôle des extractions de facturation du matin;5;3;4;4;oui;;;
+Vérification de l'état des services avant ouverture;5;2;3;5;oui;;;
+Relevé des traitements de nuit en échec sur le portail;5;3;3;3;oui;;;
+Contrôle de l'espace disque des serveurs applicatifs;5;2;2;5;oui;;;
+Saisie d'un ticket d'incident dans l'outil de gestion;3;2;2;3;à vérifier;;;
+;;;;;;;;

@@ -1,0 +1,6 @@
+--rpa
+--variablefile variables/recette.py
+# Lab 9 : retirez le « # » de la ligne suivante une fois listeners/alerte.py écrit.
+# --listener listeners/alerte.py
+--outputdir resultats
+--loglevel INFO

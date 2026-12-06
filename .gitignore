@@ -1,0 +1,10 @@
+sim/cles/
+resultats/
+historique/
+alertes.txt
+.venv/
+__pycache__/
+.robocop_cache/
+data/entree/*.csv
+data/archive/*.csv
+data/rejets/*.csv
