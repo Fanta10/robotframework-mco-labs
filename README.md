@@ -13,6 +13,7 @@ Le guide pas à pas des labs est dans **[LABS.md](LABS.md)**. Vous écrivez vous
 ## Ce qu'il faut sur votre poste
 
 - Python 3.10 ou plus récent, Git, Visual Studio Code avec l'extension **RobotCode**.
+- **Node.js** (version LTS, 20 ou plus récente) : la bibliothèque Browser en a besoin pour `rfbrowser init` et pour piloter le navigateur (Lab 6).
 - Docker (Docker Desktop sous Windows) pour le serveur et la messagerie de test, à partir du Lab 7.
 - Un accès Internet pour la première installation.
 
