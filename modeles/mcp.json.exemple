@@ -1,0 +1,10 @@
+{
+  "mcpServers": {
+    "rf-mcp": {
+      "type": "stdio",
+      "command": "uvx",
+      "args": ["rf-mcp[all]==0.36.0"],
+      "env": {}
+    }
+  }
+}

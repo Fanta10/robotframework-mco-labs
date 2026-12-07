@@ -1,7 +1,7 @@
 # Règles pour les assistants IA — projet Robots MCO
 
 Ce fichier est lu par les assistants de code (Codex et les agents compatibles lisent `AGENTS.md` ;
-pour Claude Code, copier ce contenu dans `CLAUDE.md`). Il s'applique à toute modification proposée par une IA.
+Claude Code lit `CLAUDE.md`, qui importe ce fichier avec `@AGENTS.md`). Il s'applique à toute modification proposée par une IA.
 
 ## Le projet
 Robots Robot Framework (mode RPA) de l'exploitation MCO.

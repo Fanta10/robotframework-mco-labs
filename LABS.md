@@ -36,8 +36,9 @@ On ne contourne jamais un CAPTCHA, une double authentification ou un contrôle i
 
 ### Lab 2 — Installer votre environnement de zéro
 
-1. Suivez la section « Installation » du [README](README.md) : environnement virtuel, `pip install -r requirements.txt`, `rfbrowser init chromium`.
-2. Ouvrez le dossier dans VS Code avec RobotCode.
+1. Suivez la section « Installation » du [README](README.md) : environnement virtuel, `pip install -r requirements.txt`, `rfbrowser init chromium` (ou, sans Node.js, `pip install "robotframework-browser[bb]==21.1.0"` puis `rfbrowser install chromium`).
+2. Ouvrez le dossier dans VS Code avec RobotCode. Le fichier `robot.toml` à la racine lui indique le fichier de variables (`variables/recette.py`)
+   et le dossier de résultats (`resultats`) : l'éditeur et `robotcode analyze code tasks/` (commande installée au Lab 11 ; facultatif ici) résolvent ainsi vos variables sans configuration.
 3. Créez `tasks/00_bonjour.robot` avec une section `*** Tasks ***`, une tâche, un `Log` et un `Log To Console`.
 4. Lancez `robot --rpa --outputdir resultats tasks/00_bonjour.robot`. Ouvrez `log.html`, `report.html`, regardez `output.xml`.
 5. Cassez volontairement : un seul espace au lieu de deux entre un mot-clé et son argument, un nom de bibliothèque mal écrit,
@@ -65,7 +66,7 @@ variables d'environnement `%{NOM}` ; mots-clés avec `[Arguments]`, `[Documentat
 
 ## Jour 2 — Automatiser les vraies tâches d'exploitation
 
-Démarrez le portail : `python sim/portail.py 8080`. Toutes les variables utiles sont dans `variables/recette.py`.
+Démarrez le portail : `python sim/portail.py 8080` (dans l'environnement virtuel activé ; hors de l'environnement, `python3`). Toutes les variables utiles sont dans `variables/recette.py`.
 Lancement d'une suite : `robot --argumentfile args/recette.args tasks/<fichier>.robot`
 (la ligne `--listener` de `args/recette.args` est en commentaire : vous l'activerez au Lab 9).
 
@@ -98,6 +99,41 @@ L'API du portail : `GET ${URL_PORTAIL}/api/health/<service>` renvoie `{"service"
 **Résultat attendu :** facturation et paiement passent, la passerelle SMS échoue (panne simulée).
 **Preuve de maîtrise :** ajoutez un quatrième service et un contrôle du temps de réponse.
 
+### Configurer Playwright (bibliothèque Browser)
+
+À lire avant le Lab 6. La bibliothèque Browser pilote le navigateur par Playwright ; voici comment l'installer et la régler.
+
+**Deux routes d'installation (ne jamais les mélanger)**
+
+| Route | Commandes | Quand |
+|---|---|---|
+| Node.js | Node.js 22, 24 ou 26, puis `rfbrowser init chromium` | Poste avec Node.js |
+| Sans Node.js (« batteries ») | `pip install "robotframework-browser[bb]==21.1.0"` puis `rfbrowser install chromium` | Poste ou serveur sans Node.js |
+
+Sur un serveur nu, Chromium échoue avec `error while loading shared libraries: libatk-1.0.so.0` : utilisez
+`rfbrowser install --with-deps chromium` (navigateur et bibliothèques système ; demande le mot de passe `sudo`).
+Détails et route Docker : [SERVEUR_LINUX.md](SERVEUR_LINUX.md).
+
+**Les réglages, tous dans `variables/recette.py`** : `NAVIGATEUR`, `HEADLESS`, `DELAI_NAVIGATEUR`, `TRACE_PLAYWRIGHT`.
+Ils s'utilisent ainsi dans votre suite :
+
+```robotframework
+New Browser    ${NAVIGATEUR}    headless=${HEADLESS}
+New Context    locale=fr-FR    timezoneId=Africa/Abidjan    viewport={'width': 1280, 'height': 720}    tracing=${TRACE_PLAYWRIGHT}
+Set Browser Timeout    ${DELAI_NAVIGATEUR}
+```
+
+- **Mode invisible** : un serveur est toujours en `headless=True`. Le mode visible (`--variable HEADLESS:False`) n'existe que sur un poste avec écran.
+- **Capture sur échec** : Browser prend une capture d'écran quand un mot-clé échoue. Pour la personnaliser :
+  `Register Keyword To Run On Failure    Take Screenshot    echec-{index}    fullPage=True`.
+- **Trace** : avec `--variable TRACE_PLAYWRIGHT:True` (ou la variable d'environnement `ROBOT_FRAMEWORK_BROWSER_TRACING=True`),
+  une archive est écrite dans `resultats/browser/traces/trace_<id>.zip`. Ouvrez-la avec
+  `rfbrowser show-trace resultats/browser/traces/trace_<id>.zip` (il faut un écran : sur un serveur, copiez l'archive sur votre ordinateur,
+  ou ouvrez https://trace.playwright.dev).
+- **Journal côté Node** : `resultats/playwright-log.txt`.
+- **Secrets** : les journaux de débogage de Playwright peuvent contenir les valeurs saisies **en clair**.
+  N'activez jamais le débogage avec de vrais identifiants.
+
 ### Lab 6 — Piloter le portail web
 
 **Situation :** se connecter au portail et relever les traitements de nuit en échec.
@@ -107,7 +143,8 @@ L'API du portail : `GET ${URL_PORTAIL}/api/health/<service>` renvoie `{"service"
 3. Identifiants lus dans l'environnement : `export MCO_UTILISATEUR=pilote` et `export MCO_MOT_DE_PASSE='Recette#2026'`
    (PowerShell : `$env:MCO_UTILISATEUR="pilote"`). Mot de passe en variable secrète `${mot_de_passe: Secret}`, saisi avec `Fill Secret`.
 4. Relevez chaque traitement à l'état `ECHEC` du tableau de bord en `WARN`, avec une capture d'écran dans le journal.
-5. Lancez en mode visible (`--variable HEADLESS:False` si vous en faites une variable) puis invisible.
+5. Utilisez la variable `${HEADLESS}` de `variables/recette.py` : lancez en mode visible (`--variable HEADLESS:False`, sur un poste avec écran) puis invisible
+   (valeur par défaut, seule possible sur un serveur). Voir la section « Configurer Playwright » ci-dessus.
 
 **Résultat attendu :** `RELEVE_COMPTEURS` signalé en échec ; le mot de passe n'apparaît nulle part dans `log.html`
 (vérifiez-le par une recherche).
@@ -145,7 +182,7 @@ Chronométrez le temps passé à écrire votre Lab 5 : il servira de référence
 ### Lab 9 — Planifier, alerter, suivre dans le temps
 
 1. Écrivez `listeners/alerte.py` (listener version 3, fonction `end_test`) : pour chaque tâche en échec, une ligne dans
-   `alertes.txt` et, si `MCO_SMTP_HOTE` est défini, un e-mail (bibliothèque Python `smtplib`).
+   `alertes.txt` et, si `MCO_SMTP_HOTE` **et** `MCO_ALERTE_DEST` sont définis, un e-mail (bibliothèque Python `smtplib`).
    Activez-le en retirant le `#` devant `--listener` dans `args/recette.args`.
 2. Testez avec la messagerie de lab : `MCO_SMTP_HOTE=127.0.0.1`, `MCO_SMTP_PORT=1025`, `MCO_ALERTE_DEST=exploitation@lab.local`,
    puis ouvrez http://127.0.0.1:8025.
@@ -171,8 +208,69 @@ Une heure, seul, sans IA : la routine a échoué « cette nuit ». Trouvez les c
 
 ### Lab 11 — L'IA comme accélérateur
 
-1. Adaptez `modeles/AGENTS.md` aux conventions de votre équipe.
-2. Refaites avec un assistant IA la tâche chronométrée au jour 2, en respectant les garde-fous :
-   rien de sensible dans une IA externe ; `--dryrun`, `robocop` et exécution en recette sur tout ce qu'elle produit ;
-   vous validez, vous mettez en production.
-3. Comparez : temps, corrections nécessaires, résultat des contrôles.
+Référence : https://robotframework.org/ai/ (page officielle de la communauté Robot Framework, consultée le 7 décembre 2026).
+Elle recommande comme base **RobotCode en ligne de commande + des « skills »** ; un serveur MCP est un complément facultatif.
+
+> **Garde-fous.** Les extensions (plugins), les skills et les serveurs MCP permettent à l'agent d'exécuter des commandes sur votre machine :
+> examinez ce que vous installez comme n'importe quelle dépendance (c'est l'avertissement de robotframework.org/ai).
+> En plus : rien de sensible de GS2E dans une IA externe ; mêmes contrôles qu'avant (`--dryrun`, `robocop`, exécution en recette, relecture Git) ;
+> c'est vous qui validez et qui mettez en production ; le fichier de règles ci-dessous s'applique toujours.
+
+**Alternative interne de GS2E :** si l'IA externe n'est pas autorisée, utilisez l'IA interne de GS2E (API compatible OpenAI) avec un agent open source
+configuré sur cette adresse ; le fichier de règles (étape 1) et les contrôles (étape 4) restent identiques.
+
+1. **Le fichier de règles.** Adaptez `modeles/AGENTS.md` aux conventions de votre équipe, puis copiez **les deux** fichiers à la racine du dépôt :
+   `cp modeles/AGENTS.md AGENTS.md && cp modeles/CLAUDE.md CLAUDE.md`. Claude Code lit `CLAUDE.md` au démarrage, qui importe `AGENTS.md` (`@AGENTS.md`) ;
+   Codex et les agents compatibles lisent `AGENTS.md`.
+2. **RobotCode en ligne de commande, plugins et skills.** Dans l'environnement virtuel :
+
+   ```bash
+   pip install "robotcode[all]==2.8.0"
+   robotcode --version
+   ```
+
+   Résultat attendu : `robotcode, version 2.8.0`. Puis, avec Claude Code installé :
+
+   ```bash
+   claude plugin marketplace add robotcodedev/robotframework-agent-plugins
+   claude plugin install robotcode@robotframework-agent-plugins
+   claude plugin marketplace add MarketSquare/robotframework-plugins
+   claude plugin install rf-core@robotframework-plugins
+   claude plugin install rf-web@robotframework-plugins
+   claude plugin install rf-api@robotframework-plugins
+   claude plugin list
+   ```
+
+   `claude plugin list` affiche les plugins installés et activés ; tous sont sous licence Apache-2.0. D'autres existent (`rf-mobile`, `rf-desktop`), inutiles ici.
+3. **Le serveur MCP rf-mcp (facultatif).** Il permet à l'agent d'**exécuter les mots-clés en direct** (navigateur, API) avant d'écrire la suite.
+   Il nécessite `uv` (https://docs.astral.sh/uv/). Version stable : 0.36.0. Enregistrez-le pour ce projet :
+
+   ```bash
+   claude mcp add --scope project rf-mcp -- uvx "rf-mcp[all]==0.36.0"
+   ```
+
+   Cela écrit `.mcp.json` à la racine (modèle : `modeles/mcp.json.exemple`) :
+
+   ```json
+   {
+     "mcpServers": {
+       "rf-mcp": {
+         "type": "stdio",
+         "command": "uvx",
+         "args": ["rf-mcp[all]==0.36.0"],
+         "env": {}
+       }
+     }
+   }
+   ```
+
+   `claude mcp list` affiche alors `rf-mcp` en « Pending approval » : c'est une **sécurité**, un serveur de projet doit être approuvé explicitement.
+   Lancez `claude` dans le dossier et approuvez-le. Le serveur se présente comme « Robot Framework MCP Server » et expose 19 outils
+   (dont `find_keywords`, `get_keyword_info`, `execute_step`, `build_test_suite`, `run_test_suite`, `get_locator_guidance`, `analyze_scenario`).
+   Premiers essais, en recette uniquement :
+   - demandez à l'agent de trouver le mot-clé Browser qui remplit un champ de texte ;
+   - demandez-lui la documentation de `New Context` ;
+   - demandez-lui d'exécuter **une seule** étape sur le portail simulé (`http://127.0.0.1:8080`).
+4. **Mesurer.** Refaites avec l'assistant la partie API chronométrée au jour 2 (Lab 5), en respectant les garde-fous.
+   Comparez à votre temps de référence : **temps**, **corrections nécessaires**, **résultat des contrôles**
+   (`robot --dryrun`, `robocop check`, exécution en recette).

@@ -1,0 +1,3 @@
+# Configuration lue par RobotCode (VS Code, ligne de commande, agents IA)
+variable-files = ["variables/recette.py"]
+output-dir = "resultats"

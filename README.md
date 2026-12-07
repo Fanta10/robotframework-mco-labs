@@ -12,8 +12,8 @@ Le guide pas à pas des labs est dans **[LABS.md](LABS.md)**. Vous écrivez vous
 
 ## Ce qu'il faut sur votre poste
 
-- Python 3.10 ou plus récent, Git, Visual Studio Code avec l'extension **RobotCode**.
-- **Node.js** (version LTS, 20 ou plus récente) : la bibliothèque Browser en a besoin pour `rfbrowser init` et pour piloter le navigateur (Lab 6).
+- Python 3.11 ou plus récent (3.12 conseillé), Git, Visual Studio Code avec l'extension **RobotCode**.
+- **Node.js 22, 24 ou 26 LTS** (ou la route sans Node.js ci-dessous) : la bibliothèque Browser en a besoin pour `rfbrowser init` et pour piloter le navigateur (Lab 6).
 - Docker (Docker Desktop sous Windows) pour le serveur et la messagerie de test, à partir du Lab 7.
 - Un accès Internet pour la première installation.
 
@@ -29,6 +29,19 @@ rfbrowser init chromium
 ```
 
 Sous Windows (PowerShell) : `py -m venv .venv`, puis `.venv\Scripts\Activate.ps1`, puis les mêmes commandes `pip` et `rfbrowser`.
+
+**Sans Node.js** (poste où vous ne pouvez pas l'installer) : utilisez la variante officielle « batteries » à la place de `rfbrowser init chromium` :
+
+```bash
+pip install "robotframework-browser[bb]==21.1.0"
+rfbrowser install chromium
+```
+
+Ne mélangez pas les deux routes : soit `[bb]` + `rfbrowser install`, soit Node.js + `rfbrowser init`.
+
+### Sur un serveur Linux (VPS)
+
+Pour tout installer sur votre propre serveur Ubuntu (Python, Chromium, simulateurs, ou image Docker), suivez **[SERVEUR_LINUX.md](SERVEUR_LINUX.md)**.
 
 Versions épinglées dans `requirements.txt` : Robot Framework 7.5.1, Browser 21.1.0, RequestsLibrary 0.9.7,
 SSHLibrary 3.8.0, Robocop 9.5.0, robotframework-dashboard 2.5.0.
@@ -66,6 +79,8 @@ Si le port 8080 est déjà occupé, lancez le portail sur un autre port (par exe
 | `resources/` | **Vos** mots-clés partagés |
 | `libraries/` | **Vos** bibliothèques Python |
 | `listeners/` | **Votre** listener d'alerte |
+| `robot.toml` | Configuration lue par RobotCode (variables de recette, dossier de résultats) |
+| `docker/` | Dockerfile de l'image des labs (route Docker de `SERVEUR_LINUX.md`) |
 | `variables/` | Variables de l'environnement de recette (vous créerez celles de production au Lab 8) |
 | `args/` | Fichier d'arguments de recette |
 | `scripts/` | Préparation des labs, lancement de la routine, guide de planification |
