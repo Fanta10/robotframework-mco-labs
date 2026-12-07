@@ -7,7 +7,7 @@ Identifiants de recette : pilote / Recette#2026 (fictifs, pour le lab uniquement
 import json
 import os
 import sys
-from http.server import BaseHTTPRequestHandler, HTTPServer
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import parse_qs
 
 LOGIN = """<html><head><title>Portail MCO</title></head><body>
@@ -61,4 +61,4 @@ class Portail(BaseHTTPRequestHandler):
 
 if __name__ == "__main__":
     port = int(sys.argv[1]) if len(sys.argv) > 1 else 8080
-    HTTPServer(("127.0.0.1", port), Portail).serve_forever()
+    ThreadingHTTPServer(("127.0.0.1", port), Portail).serve_forever()
