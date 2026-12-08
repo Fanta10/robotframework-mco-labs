@@ -119,7 +119,8 @@ Ils s'utilisent ainsi dans votre suite :
 
 ```robotframework
 New Browser    ${NAVIGATEUR}    headless=${HEADLESS}
-New Context    locale=fr-FR    timezoneId=Africa/Abidjan    viewport={'width': 1280, 'height': 720}    tracing=${TRACE_PLAYWRIGHT}
+New Context    locale=fr-FR    timezoneId=Africa/Abidjan
+...    viewport={'width': 1280, 'height': 720}    tracing=${TRACE_PLAYWRIGHT}
 Set Browser Timeout    ${DELAI_NAVIGATEUR}
 ```
 
